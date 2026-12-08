@@ -127,7 +127,14 @@ def fetch_external_odds(browser: RoboBrowser, matchday=None):
                 odds_elements = cell.find_all('a') or cell.find_all('span', class_='quote-text')
                 if odds_elements:
                     for elem in odds_elements:
-                        text = elem.find('span', class_='quote-text').get_text(strip=True) if elem.name == 'a' else elem.get_text(strip=True)
+                        if elem.name == 'a':
+                            # Some links have no 'quote-text' span; fall back to the link text
+                            quote = elem.find('span', class_='quote-text') or elem
+                            text = quote.get_text(strip=True)
+                        else:
+                            text = elem.get_text(strip=True)
+                        if not text:
+                            continue
                         odds.append(text)
                     if len(odds) == 3:
                         odds_map[(home, away)] = odds
@@ -187,7 +194,14 @@ def parse_match_rows(browser: RoboBrowser, community, matchday=None):
                 
                 if odds_elements:
                     for elem in odds_elements:
-                        text = elem.find('span', class_='quote-text').get_text(strip=True) if elem.name == 'a' else elem.get_text(strip=True)
+                        if elem.name == 'a':
+                            # Some links have no 'quote-text' span; fall back to the link text
+                            quote = elem.find('span', class_='quote-text') or elem
+                            text = quote.get_text(strip=True)
+                        else:
+                            text = elem.get_text(strip=True)
+                        if not text:
+                            continue
                         odds.append(text)
                     if len(odds) != 3: # If not exactly 3 odds, consider it as no valid odds
                         odds = []
